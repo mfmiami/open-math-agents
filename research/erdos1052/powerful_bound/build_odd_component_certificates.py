@@ -26,12 +26,12 @@ def primes_below(m):
     return [p for p in range(3, m, 2) if least_factor(p) == p]
 
 
-def restrictions(a):
+def restrictions(a, factor=least_factor):
     u, v, used = (1 << a) + 1, 2 << a, 1
     legs = []
     while u < v and v % 2 == 0:
         assert u > 1, (a, "No forced prime")
-        p = least_factor(u)
+        p = factor(u)
         legs.append(p)
         if used % p == 0:
             return legs, "clash"
@@ -40,7 +40,7 @@ def restrictions(a):
     return legs, "high" if u >= v else "parity"
 
 
-def tree(r, Y, u, v, used, chunks, lower):
+def tree(r, Y, u, v, used, chunks, lower, factor=least_factor):
     if u >= v:
         return ".high", 1, 1
     if v % 2:
@@ -49,10 +49,10 @@ def tree(r, Y, u, v, used, chunks, lower):
     while outside % r == 0:
         outside //= r
     if outside > 1:
-        p = least_factor(outside)
+        p = factor(outside)
         if used % p == 0 or p < lower:
             return f"(.clash {p})", 1, 1
-        sub, depth, size = tree(r, Y, *reduced(u, v, p), used*p, chunks, lower)
+        sub, depth, size = tree(r, Y, *reduced(u, v, p), used*p, chunks, lower, factor)
         return f"(.force {p} {sub})", depth+1, size+1
 
     k = (v & -v).bit_length() - 2
@@ -79,7 +79,7 @@ def tree(r, Y, u, v, used, chunks, lower):
     for p in primes_below(hi):
         if p == r or used % p == 0 or p < lower:
             continue
-        child, depth_p, size_p = tree(r, Y, *reduced(u, v, p), used*p, chunks, p+1)
+        child, depth_p, size_p = tree(r, Y, *reduced(u, v, p), used*p, chunks, p+1, factor)
         choices.append(f"({p},{child})")
         depth = max(depth, depth_p)
         size += size_p
@@ -91,15 +91,19 @@ def tree(r, Y, u, v, used, chunks, lower):
     return name, depth+1, size
 
 
-def batch(lo, hi):
+def batch(lo, hi, factor=least_factor, prime_module=None):
     name = f"OddComponent{lo:02d}To{hi:02d}"
     doc = f"Decision trees and coverage for binary exponents {lo} to {hi}."
     parts = [f"import PrimePowerDecision\n\n/-! {doc} -/\nnamespace {name}\nopen PrimePowerBalance PrimePowerDecision\nset_option maxRecDepth 32768\nset_option maxHeartbeats 12000000"]
+    if prime_module:
+        parts[0] = f"import {prime_module}\n" + parts[0]
+    check = f"checkWith {prime_module}.test" if prime_module else "check"
+    sound = f"soundWith {prime_module}.valid" if prime_module else "sound"
     chunks = []
     count, nodes = 0, 0
     for a in range(lo, hi+1):
         u, v = (1 << a) + 1, 2 << a
-        path, why = restrictions(a)
+        path, why = restrictions(a, factor)
         choices = sorted(set(path))
         ps = str(choices).replace(" ", "")
         header = (f"private theorem restrict{a} {{r b : ℕ}} {{S : Finset ℕ}} (pr : Nat.Prime r) "
@@ -108,7 +112,8 @@ def batch(lo, hi):
         uu, vv = u, v
         st = "st"
         for i, p in enumerate(path):
-            steps.append(f"  have hp{i} : Nat.Prime {p} := CoreRows.checkPrime_sound (by decide +kernel)")
+            witness = f"{prime_module}.prime{p}" if prime_module and p > 20000 else "CoreRows.checkPrime_sound (by decide +kernel)"
+            steps.append(f"  have hp{i} : Nat.Prime {p} := {witness}")
             steps.append(f"  have mem{i} := {st}.demand hp{i} (by decide +kernel) (by decide +kernel) (avoid (by decide) hp{i})")
             if i == len(path)-1 and why == "clash":
                 steps.append(f"  exact {st}.fresh _ mem{i} (by decide +kernel)")
@@ -132,7 +137,7 @@ def batch(lo, hi):
             for threshold in range(2, 10):
                 start = len(chunks)
                 try:
-                    data, depth, size = tree(r, r**threshold, u, v, 1, chunks, 0)
+                    data, depth, size = tree(r, r**threshold, u, v, 1, chunks, 0, factor)
                     break
                 except ValueError:
                     del chunks[start:]
@@ -143,13 +148,13 @@ def batch(lo, hi):
             nodes += size
             rule = f"rule{a}_{r}"
             parts.append(f"private def {rule} : Tree := {data}\nprivate theorem {rule}_ok : "
-                         f"check {depth} {r} {r**threshold} {u} {v} 1 0 {rule}=true := by decide +kernel")
+                         f"{check} {depth} {r} {r**threshold} {u} {v} 1 0 {rule}=true := by decide +kernel")
             if threshold == 2:
-                bound.append(f"  · exact (sound st (fun _ _ ↦ Nat.zero_le _) (Nat.pow_le_pow_right (by decide : 0 < {r}) big) {rule}_ok).elim")
+                bound.append(f"  · exact ({sound} st (fun _ _ ↦ Nat.zero_le _) (Nat.pow_le_pow_right (by decide : 0 < {r}) big) {rule}_ok).elim")
             else:
                 assert (1 << a)*r**(threshold-1) <= 200000000
                 bound += [f"  · by_cases enough : {threshold}≤b",
-                          f"    · exact (sound st (fun _ _ ↦ Nat.zero_le _) (Nat.pow_le_pow_right (by decide : 0 < {r}) enough) {rule}_ok).elim",
+                          f"    · exact ({sound} st (fun _ _ ↦ Nat.zero_le _) (Nat.pow_le_pow_right (by decide : 0 < {r}) enough) {rule}_ok).elim",
                           f"    · exact (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide : 0 < {r}) (by omega : b≤{threshold-1}))).trans (by decide +kernel)"]
         parts.append("\n".join(bound))
     parts += [f"end {name}", "\n".join(f"#print axioms {name}.bound{a}" for a in range(lo, hi+1))]

@@ -173,3 +173,7 @@ Any further unitary perfect number is divisible by 2^41 or by two distinct odd p
 ## Odd prime powers on binary exponent progressions
 
 Every family of odd multiples of a positive exponent contains a progression forcing any requested number of distinct odd prime powers to any prescribed exponent. [Theorems and explicit example](ForcedOddPowers.md)
+
+## One repeated odd prime through exponent 128
+
+Every unitary perfect number outside the known five is divisible by 2^129 or by two distinct odd prime squares. [Checked classification](SingleOddComponent128.md)
