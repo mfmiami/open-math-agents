@@ -80,3 +80,21 @@ For instance, when `a ≡ 4 (mod 8)`, the prime 17 divides `1 + 2^a` and hence d
 ```bash
 lean -j1 -o CoreCongruences.olean CoreCongruences.lean
 ```
+
+## An exponent sieve in both coordinates
+
+If a unitary perfect number has powerful part `2^a × 5^b`, more than **97.042962%** of the exponent pairs in every aligned period square can be ruled out. This holds for all nonnegative exponents. Let `P = SieveTable.period`. In the square `jP ≤ a < (j+1)P`, `kP ≤ b < (k+1)P`, every possible pair belongs to the candidate set of [ExponentPairSieve.lean](ExponentPairSieve.lean). The theorems `residues`, `exact_count` and `survivor_bound` prove membership, the exact number of candidates and the percentage bound. The integers giving the exact fraction are in [sieve_counts.json](sieve_counts.json). Whether the remaining pairs yield any further unitary perfect numbers is open.
+
+For example, if `a` is an odd multiple of 7, then `1+2^7 = 129 = 3 × 43` divides the unitary divisor sum of the powerful part. The primes 3 and 43 must each occur exactly once in a putative solution. Then 43 contributes `44 = 4 × 11` to the divisor sum, forcing 11 into the number. Its contribution of 12 requires a second factor of 3. The specified powerful part has no factor of 3, so the exponent is impossible for every `b`.
+
+[CollisionSieve.lean](CollisionSieve.lean) proves the general rule behind this argument. [SieveTable.lean](SieveTable.lean) verifies 126 certificates on the exponent of 2 and 156 on the exponent of 5. Each certificate excludes every odd multiple of its seed exponent. [SieveParity.lean](SieveParity.lean) proves that any odd exponent is 1 modulo 6 and that the exponents cannot both be odd. The count uses the totient function separately at each exact exponent of 2 dividing an index. Among surviving odd indices, reflection in the period pairs residue 1 with residue 5 modulo 6.
+
+After building the preceding modules in this README, run the commands below with the same Lean environment. The Python generator is optional if using the committed table. Its two outputs are deterministic.
+
+```bash
+python3 build_sieve.py
+python3 check_collision_table.py
+for module in CollisionSieve SieveProfiles SieveCounts SieveParity SieveTable SieveWindows ExponentPairSieve; do
+    lean -j1 -o "$module.olean" "$module.lean" || exit 1
+done
+```
