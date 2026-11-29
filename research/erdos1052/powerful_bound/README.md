@@ -98,3 +98,46 @@ for module in CollisionSieve SieveProfiles SieveCounts SieveParity SieveTable Si
     lean -j1 -o "$module.olean" "$module.lean" || exit 1
 done
 ```
+
+## Computational search through ten quadrillion
+
+Two independent enumerations checked all **217,004,842** powerful parts `A ≤ 10^16`. Both found exactly the following completions.
+
+| Powerful part | Unitary perfect number |
+| ---: | ---: |
+| 1 | 6 |
+| 4 | 60 |
+| 9 | 90 |
+| 64 | 87,360 |
+| 163,840,000 | 146,361,946,186,458,562,560,000 |
+
+The cutoff applies to the powerful part of the number. In particular, it includes the largest witness in this table. This is a computational result. The Lean classification with an explicit finite cutoff above covers powerful parts through 200,000,000.
+
+[The first search](../verify_smallest_factor.cpp) generates products of distinct prime powers with exponent at least two. After accounting for a possible simple factor of 2, it recovers the remaining odd primes by taking the smallest prime divisor of a reduced denominator. [The second search](../verify_cubic_parts.cpp) generates the unique representations `A = x²y³` with squarefree `y` and removes the largest prime of the reduced denominator first. The largest odd prime in an odd squarefree tail always survives in the reduced denominator, since it exceeds every prime factor of every term `q+1` in the numerator. If the reduced numerator has exactly k factors of 2, at most k odd primes can remain. Their ratio is bounded above by the product of (p+1)/p for the first k odd primes. The second search uses this inequality when k is at most seven. Both programs use exact arithmetic. For large cofactors the second program uses the deterministic twelve-prime-base test and verifies each factor returned by integer factorization. [Sorenson and Webster, *Strong pseudoprimes to twelve prime bases*](https://doi.org/10.1090/mcom/3134)
+
+[The comparison script](../compare_powerful_searches.py) computes the expected enumeration count as the sum over squarefree `y` of the integer square root of `floor(10^16 / y³)`. It also checks the factorization and unitary divisor-sum identity for each witness with Python integers. [Verified search output](../powerful_parts_1e16.json)
+
+Run the following from the parent `research/erdos1052` directory with GCC or Clang and Python 3.
+
+```bash
+c++ -O3 -std=c++17 verify_smallest_factor.cpp -o verify_smallest_factor
+c++ -O3 -std=c++17 verify_cubic_parts.cpp -o verify_cubic_parts
+./verify_smallest_factor 10000000000000000 > smallest.json
+./verify_cubic_parts 10000000000000000 > cubic.json
+python3 compare_powerful_searches.py smallest.json cubic.json
+```
+
+[SparseCompletion.lean](SparseCompletion.lean) also gives exact tests for small odd squarefree tails. Write their required unitary divisor-sum ratio as `v/u > 1` in lowest terms, with `u > 1`. If 4 does not divide `v`, the only possible tail is the odd prime `u`, and it works exactly when `v = u+1`. If 8 does not divide `v`, the other possibility is a pair of distinct odd primes `p, q` satisfying
+
+```text
+((v-u)p-u) ((v-u)q-u) = uv.
+```
+
+For instance, the ratio `84/65` is realized by the primes 5 and 13. With `v-u = 19`, the two factors on the left are 30 and 182, and their product is `65 × 84`. The theorem applies to the ratio of the odd squarefree tail. For a specific powerful part the tail must also be coprime to that part.
+
+[SparseDivisors.lean](SparseDivisors.lean) implements this criterion. For each positive divisor `x` of `u v`, it tries `p = (x+u)/(v-u)` and `q = (uv/x+u)/(v-u)`. It checks exact division, primality and distinctness. The theorem `SparseCompletion.checked_iff` proves that the function `accepts` returns true exactly when an odd squarefree tail realizes the ratio, under the stated hypotheses.
+
+```bash
+lean -j1 -o SparseCompletion.olean SparseCompletion.lean
+lean -j1 -o SparseDivisors.olean SparseDivisors.lean
+```
