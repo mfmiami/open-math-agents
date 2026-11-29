@@ -38,3 +38,45 @@ Two Python programs enumerate the powerful parts through 10,000,000,000,000 and 
 python3 ../complete_core.py 10000000000000
 python3 ../verify_core_search.py 10000000000000
 ```
+
+## Solve an individual powerful part
+
+`CompletionInverse.solve A` returns the unique unitary perfect number with powerful part `A`, or `none` if it does not occur. This is an executable Lean function for every natural number. The theorems `solve_iff` and `solve_none_iff` prove both directions. For example, input 64 returns 87,360. Input 32 returns `none`.
+
+The remaining odd primes must have unitary divisor-sum ratio `v/u`. If the reduced denominator exceeds one, each of its prime factors must occur in the remaining support. Removing such a prime `p` replaces `v` by `v/2` and `u` by `(u/p)((1+p)/2)`. Each recursive call halves the positive numerator. Computing a step can require an integer factorization. The last test checks the powerful part and the unitary divisor-sum product formula.
+
+The same argument yields a size bound that only uses the input. For a unitary perfect number `n` other than 6 and 90, write `A` for its powerful part. Let `v` be the numerator of `2A/σ*(A)` in lowest terms, and let `d` be the exponent of 2 in `v`. Then `2^(d(d−1)/2) n ≤ A v^d`. The theorem is `CompletionInverse.absolute_bound`.
+
+From this directory with the previously described Lean environment, compile the solver and run its examples.
+
+```bash
+lean -j1 -o CompletionInverse.olean CompletionInverse.lean
+lean -j1 InverseExamples.lean
+```
+
+## The family with powerful part 2ᵃ5ᵇ
+
+`FiveFamily.classification` proves that for `0 ≤ a ≤ 40` and `0 ≤ b ≤ 20`, the only unitary perfect numbers with powerful part `2^a × 5^b` are 6, 60, 87,360 and 146,361,946,186,458,562,560,000. Their powerful parts are 1, 4, 64 and 163,840,000 respectively. The 861 exponent pairs include powerful parts as large as `2^40 × 5^20 = 104,857,600,000,000,000,000,000,000`. The theorem imposes no upper bound on the number itself.
+
+```bash
+python3 build_five_family.py > FiveFamily.lean
+lean -j1 -o FiveFamily.olean FiveFamily.lean
+```
+
+## Excluding exponents with no upper bound
+
+For every nonnegative `b`, a unitary perfect number with powerful part `2^a × 5^b` must avoid the following residues for `a`. They exclude 11,179 exponents per period of 33,072, or about 33.8%. Both the obstruction and the count are verified in [CoreCongruences.lean](CoreCongruences.lean).
+
+| Modulus | Excluded residue |
+| ---: | ---: |
+| 6 | 3 |
+| 8 | 4 |
+| 52 | 26 |
+| 48 | 24 |
+| 106 | 53 |
+
+For instance, when `a ≡ 4 (mod 8)`, the prime 17 divides `1 + 2^a` and hence divides the unitary perfect number. A repeated 17 would occur in its powerful part. A simple 17 contributes `1 + 17 = 18` to the unitary divisor-sum product, forcing a repeated 3. Either possibility contradicts the specified powerful part.
+
+```bash
+lean -j1 -o CoreCongruences.olean CoreCongruences.lean
+```
