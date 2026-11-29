@@ -185,3 +185,7 @@ With a fixed bound on repeated odd primes, almost every odd binary exponent forc
 ## Multiple odd prime squares
 
 The binary exponent forces three distinct odd prime squares on a certified set covering 27.146979% of all exponent values, and eight on every odd multiple of 378. [Progressions, proofs and density computations](RepeatedExponentCatalog.md)
+
+## Exact coverage of the exponent catalog
+
+Every 48 consecutive exponents contain one forcing three distinct odd prime squares, and a 47-exponent gap occurs. Lean verifies the sharp gaps and exact translated-period counts for all six thresholds. [Counts, densities and sharp gaps](CatalogExactDensity.md)

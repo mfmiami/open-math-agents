@@ -11,7 +11,7 @@ Let `a` be the exponent of 2 in a unitary perfect number. The catalog gives 148 
 | 7 | Odd multiples of 126 | 1.300264550% |
 | 8 | Odd multiples of 378 | 0.132275132% |
 
-Each row includes stronger conditions farther down the table. The percentages measure the natural density of the indicated exponent classes. They say nothing about how often unitary perfect numbers exist there. Every divisibility implication is verified in Lean. Two independent exact rational computations give the tabulated shares, shown rounded. [Density calculations](repeated_trace_density.py)
+Each row includes stronger conditions farther down the table. The percentages measure the natural density of the indicated exponent classes. They say nothing about how often unitary perfect numbers exist there. Every divisibility implication is verified in Lean. Lean also verifies the tabulated shares, shown rounded, and the longest gap at each threshold. Two independent rational computations reproduce the shares. [Exact counts and gaps](CatalogExactDensity.md) · [Density calculations](repeated_trace_density.py)
 
 ## Three squares at exponent 24 and all its odd multiples
 
