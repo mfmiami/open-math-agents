@@ -177,3 +177,7 @@ Every family of odd multiples of a positive exponent contains a progression forc
 ## One repeated odd prime through exponent 128
 
 Every unitary perfect number outside the known five is divisible by 2^129 or by two distinct odd prime squares. [Checked classification](SingleOddComponent128.md)
+
+## Odd exponents and powers of three
+
+With a fixed bound on repeated odd primes, almost every odd binary exponent forces any prescribed fixed power of three. [Pointwise inequality and density theorem](ThreeAdicWitnessBudget.md)

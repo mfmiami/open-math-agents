@@ -40,9 +40,11 @@ theorem unique_odd_source {n z r : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (no9 
     (Finset.dvd_prod_of_mem (fun p : ℕ ↦ 1+p^n.factorization p) inside))
   exact no9 ((by decide : Nat.Coprime 9 2).dvd_of_dvd_mul_left (bal ▸ two))
 
-theorem forced {n z d : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (no9 : ¬9∣n)
+/-- The indexed prime is present without an assumption on the power of 3 dividing n. -/
+theorem candidate {n z d : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (zm : z%3=2) (zo : Odd (n.factorization z)) (hd : d∈badDivisors (n.factorization z)) :
-    ∃ r∈witnesses n z, index z r=d ∧ r∣quotient z d ∧ r^2∣n ∧ ((r=d ∧ d∣1+z) ∨ 2*d∣r-1) := by
+    ∃ r∈n.primeFactors, r≠z ∧ r%6=5 ∧ index z r=d ∧ r∣quotient z d ∧
+      ((r=d ∧ d∣1+z) ∨ 2*d∣r-1) := by
   obtain ⟨pf,res⟩ := mem_filter.mp hd
   obtain ⟨dp,de,_⟩ := Nat.mem_primeFactors.mp pf
   obtain ⟨k,dk⟩ := de
@@ -61,15 +63,21 @@ theorem forced {n z d : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (no9 : ¬9∣n)
     (positive_exponent zo))
   rw [prod_eq_two_mul h] at all
   have div := (rp.dvd_mul.mp all).resolve_left (fun dt ↦ nr ((Nat.prime_dvd_prime_iff_eq rp Nat.prime_two).mp dt))
+  have ro := Nat.odd_iff.mp (rp.odd_of_ne_two nr)
+  exact ⟨r,Nat.mem_primeFactors.mpr ⟨rp,div,h.2.ne'⟩,diff,by omega,idx,qr,location⟩
+
+theorem forced {n z d : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (no9 : ¬9∣n)
+    (zm : z%3=2) (zo : Odd (n.factorization z)) (hd : d∈badDivisors (n.factorization z)) :
+    ∃ r∈witnesses n z, index z r=d ∧ r∣quotient z d ∧ r^2∣n ∧ ((r=d ∧ d∣1+z) ∨ 2*d∣r-1) := by
+  obtain ⟨r,mem,diff,res,idx,qr,location⟩ := candidate h zm zo hd
+  obtain ⟨rp,div,_⟩ := Nat.mem_primeFactors.mp mem
   have even : Even (n.factorization r) := by
     rcases Nat.even_or_odd (n.factorization r) with ev|od
     · exact ev
-    · exact (diff (unique_odd_source h no9 zm rm zo od)).elim
+    · exact (diff (unique_odd_source h no9 zm (by omega) zo od)).elim
   have pos := rp.factorization_pos_of_dvd h.2.ne' div
   have high : 2≤n.factorization r := by obtain ⟨k,hk⟩ := even; omega
-  have ro := Nat.odd_iff.mp (rp.odd_of_ne_two nr)
-  exact ⟨r,mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨rp,div,h.2.ne'⟩,diff,by omega,even⟩,
-    idx,qr,(rp.pow_dvd_iff_le_factorization h.2.ne').mpr high,location⟩
+  exact ⟨r,mem_filter.mpr ⟨mem,diff,res,even⟩,idx,qr,(rp.pow_dvd_iff_le_factorization h.2.ne').mpr high,location⟩
 
 theorem distinct_count {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (no9 : ¬9∣n)
     (zm : z%3=2) (zo : Odd (n.factorization z)) :
@@ -84,3 +92,5 @@ theorem distinct_count {n z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (no9 : ¬9
 end ExponentWitnesses
 #print axioms ExponentWitnesses.forced
 #print axioms ExponentWitnesses.distinct_count
+
+#print axioms ExponentWitnesses.candidate
