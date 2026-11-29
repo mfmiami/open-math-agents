@@ -165,3 +165,7 @@ For every even five-exponent, every divisor of its shifted odd part is 1 modulo 
 ## An exact classification with unrestricted five-exponent
 
 Four unitary perfect numbers have powerful part of the form `2^a 5^b` with `a ≤ 340`, allowing all nonnegative `b`. [Classification and certificate](UnboundedFiveStrip.md)
+
+## One repeated odd prime
+
+Any further unitary perfect number is divisible by 2^41 or by two distinct odd prime squares. [Classification and checked alternatives](SingleOddComponent.md)

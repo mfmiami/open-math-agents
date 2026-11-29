@@ -30,7 +30,7 @@ Reproduce in the pinned environment from the [previous guide](ModularDivisorBoun
 ```bash
 set -eu
 python3 build_strip_certificate.py
-for m in StripBalance StripCoordinates StripCertificates UnboundedFiveStrip; do
+for m in PrimePowerBalance StripBalance StripCoordinates StripCertificates UnboundedFiveStrip; do
     lean -j1 -o "$m.olean" "$m.lean"
 done
 ```
