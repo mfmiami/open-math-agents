@@ -33,7 +33,7 @@ private theorem balance {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     _ = sigma n := by simpa only [Nat.add_comm 1,mul_comm (sigma (core n))] using split_sigma n
     _ = _ := prod_eq_two_mul h
 
-private theorem base_pair {a b : ℕ} (pa : 0<a) (pb : 0<b) :
+theorem base_pair {a b : ℕ} (pa : 0<a) (pb : 0<b) :
     (1+2^a)*(1+5^b)∣sigma (2^a*5^b) := by
   let A := 2^a*5^b
   obtain ⟨two,five⟩ := exponent_two_five a b
@@ -116,14 +116,13 @@ private theorem base_div {n a b z e : ℕ} (same : core n=2^a*5^b)
   rw [←exponent]
   exact Finset.dvd_prod_of_mem (fun p : ℕ ↦ 1+p^(core n).factorization p) mem
 
-private theorem odd_residue {n a b e z : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (same : core n=2^a*5^b)
-    (side : (z=2 ∧ e=a) ∨ (z=5 ∧ e=b)) (odd : Odd e) : e%6=1 := by
-  have ep : 0<e := by obtain ⟨k,hk⟩ := odd; omega
-  have sf := base_div same side ep
+/-- A divisor-sum factor already forces the residue condition at its own exponent. -/
+theorem odd_seed_residue {n a b e z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (same : core n=2^a*5^b) (zcases : z=2 ∨ z=5) (sf : 1+z^e∣sigma (core n))
+    (odd : Odd e) : e%6=1 := by
   have oa := Nat.odd_iff.mp odd
   by_contra ne
   have residues : e%12=3 ∨ e%12=5 ∨ e%12=9 ∨ e%12=11 := by omega
-  have zcases : z=2 ∨ z=5 := side.imp And.left And.left
   rcases zcases with rfl|rfl <;> rcases residues with hr|hr|hr|hr
   · have congr := cycle_residue (z:=2) (k:=12) (r:=3) (m:=9) (c:=8) (by decide) (by decide) (e/12)
     rw [show 3+12*(e/12)=e by omega] at congr
@@ -174,6 +173,26 @@ private theorem odd_residue {n a b e z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     apply double_three h same sf (by omega) (w:=w) (eq ▸ dvd_mul_left _ _)
     all_goals dsimp [w]; omega
 
+private theorem odd_residue {n a b e z : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (same : core n=2^a*5^b) (side : (z=2 ∧ e=a) ∨ (z=5 ∧ e=b)) (odd : Odd e) : e%6=1 := by
+  have pos : 0<e := by obtain ⟨k,hk⟩ := odd; omega
+  exact odd_seed_residue h same (side.imp And.left And.left) (base_div same side pos) odd
+
+/-- Every divisor of either odd exponent must be 1 modulo 6. -/
+theorem odd_divisors {n a b e d : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (same : core n=2^a*5^b) (side : e=a ∨ e=b) (odd : Odd e) (div : d∣e) : d%6=1 := by
+  obtain ⟨x,dx⟩ := div
+  have factors := Nat.odd_mul.mp (dx ▸ odd)
+  have pos : 0<e := by obtain ⟨k,hk⟩ := odd; omega
+  have seed (z : ℕ) (hz : (z=2 ∧ e=a) ∨ (z=5 ∧ e=b)) : 1+z^d∣sigma (core n) := by
+    have full := base_div same hz pos
+    have part := factors.2.nat_add_dvd_pow_add_pow (z^d) 1
+    rw [one_pow,Nat.add_comm (z^d) 1,Nat.add_comm ((z^d)^x) 1,←pow_mul,←dx] at part
+    exact part.trans full
+  rcases side with ha|hb
+  · exact odd_seed_residue h same (z:=2) (Or.inl rfl) (seed 2 (Or.inl ⟨rfl,ha⟩)) factors.1
+  · exact odd_seed_residue h same (z:=5) (Or.inr rfl) (seed 5 (Or.inr ⟨rfl,hb⟩)) factors.1
+
 theorem odd_exponents {n a b : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (same : core n=2^a*5^b) :
     (Odd a → a%6=1) ∧ (Odd b → b%6=1) :=
   ⟨odd_residue h same (Or.inl ⟨rfl,rfl⟩ : (2=2 ∧ a=a) ∨ (2=5 ∧ a=b)),
@@ -182,3 +201,4 @@ theorem odd_exponents {n a b : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (same : c
 end SieveParity
 #print axioms SieveParity.not_both_odd
 #print axioms SieveParity.odd_exponents
+#print axioms SieveParity.odd_divisors

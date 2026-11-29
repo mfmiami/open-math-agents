@@ -141,3 +141,7 @@ For instance, the ratio `84/65` is realized by the primes 5 and 13. With `v-u = 
 lean -j1 -o SparseCompletion.olean SparseCompletion.lean
 lean -j1 -o SparseDivisors.olean SparseDivisors.lean
 ```
+
+## Density of odd exponents and forced repeated primes
+
+For powerful parts `2^a 5^b`, more than 98.50073625% of exponent pairs are impossible in all sufficiently large squares. Every divisor of an odd exponent must be 1 modulo 6. A separate theorem applies to arbitrary unitary perfect numbers with `9 ∤ n`. Each distinct prime divisor that is 5 modulo 6 in an odd exponent at a prime that is 2 modulo 3 requires its own prime of positive even exponent. [Statements, examples and reproduction](ExponentDensity.md)
