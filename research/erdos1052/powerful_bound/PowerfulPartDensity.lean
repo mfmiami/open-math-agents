@@ -134,14 +134,12 @@ theorem counts_equal (T : ℕ) : (numbers T).card=(realizedIn (region T)).card :
 
 noncomputable def proportion (T : ℕ) : ℝ := ((numbers T).card:ℝ)/(powerfulValues T).card
 
-/-- Fraction of distinct candidate powerful parts up to T that actually occur. -/
-theorem upper {c : ℝ} (hc : CoupledDensity.coefficient < c) :
-    ∀ᶠ T in atTop, proportion T < c := by
-  obtain ⟨v,low,gap⟩ := exists_between hc
-  have non : 0≤CoupledDensity.coefficient := by unfold CoupledDensity.coefficient CoupledDensity.inflated UniformExponentWindows.share; positivity
-  have vp := non.trans_lt low
-  have gap' : 0 < c-v := by linarith
-  obtain ⟨k,hk⟩ := CoupledDensity.uniform_upper low
+/-- Transfer a bound uniform over distant and translated exponent rectangles to the value cutoff. -/
+theorem upper_of_windows {c v : ℝ} (vp : 0<v) (gap : v<c)
+    (cover : ∃ k : ℕ, ∀ X Y W H : ℕ, k≤W → k≤H → CoupledDensity.proportion X Y W H<v) :
+    ∀ᶠ T in atTop, proportion T<c := by
+  have gap' : 0<c-v := by linarith
+  obtain ⟨k,hk⟩ := cover
   let K := max 1 k
   have kp : 0 < K := Nat.lt_of_lt_of_le (by decide : 0 < 1) (le_max_left _ _)
   have enough : k≤K := le_max_right _ _
@@ -166,6 +164,14 @@ theorem upper {c : ℝ} (hc : CoupledDensity.coefficient < c) :
   have cut : ((region T).card:ℝ)≤(candidates T).card+2*(D:ℝ) := by exact_mod_cast deficit T
   nlinarith only [bound,boundary,mul_le_mul_of_nonneg_left cut (vp.trans gap).le]
 
+/-- Fraction of distinct candidate powerful parts up to T that actually occur. -/
+theorem upper {c : ℝ} (hc : CoupledDensity.coefficient < c) :
+    ∀ᶠ T in atTop, proportion T < c := by
+  obtain ⟨v,low,gap⟩ := exists_between hc
+  have non : 0≤CoupledDensity.coefficient := by unfold CoupledDensity.coefficient CoupledDensity.inflated UniformExponentWindows.share; positivity
+  have vp := non.trans_lt low
+  exact upper_of_windows vp gap (CoupledDensity.uniform_upper low)
+
 theorem numerical_bound : ∀ᶠ T in atTop, proportion T < 930329058/100000000000 :=
   upper CoupledDensity.coefficient_lt
 
@@ -173,3 +179,5 @@ end PowerfulPartDensity
 #print axioms PowerfulPartDensity.mem_numbers
 #print axioms PowerfulPartDensity.counts_equal
 #print axioms PowerfulPartDensity.numerical_bound
+
+#print axioms PowerfulPartDensity.upper_of_windows

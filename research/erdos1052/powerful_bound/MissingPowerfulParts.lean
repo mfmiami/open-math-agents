@@ -50,9 +50,9 @@ theorem mem_missing {A T : ℕ} : A∈missing T ↔ A∈powerfulValues T ∧
     obtain ⟨n,hn,eq⟩ := mem_image.mp mem
     exact absent ⟨n,(mem_numbers.mp hn).1,eq⟩
 
-theorem numerical_exclusion : ∀ᶠ T : ℕ in atTop,
-    (99069670942/100000000000:ℝ) < ((missing T).card:ℝ)/(powerfulValues T).card := by
-  filter_upwards [numerical_bound,eventually_ge_atTop 1] with T small pos
+theorem exclusion_of_upper {c : ℝ} (bound : ∀ᶠ T in atTop, proportion T<c) :
+    ∀ᶠ T : ℕ in atTop, 1-c < ((missing T).card:ℝ)/(powerfulValues T).card := by
+  filter_upwards [bound,eventually_ge_atTop 1] with T small pos
   have sub : (numbers T).image core ⊆ powerfulValues T := by
     rintro A h; obtain ⟨n,hn,rfl⟩ := mem_image.mp h; exact core_mem_values hn
   have card := card_sdiff_add_card_eq_card sub
@@ -65,6 +65,13 @@ theorem numerical_exclusion : ∀ᶠ T : ℕ in atTop,
   apply (lt_div_iff₀ nz).mpr
   linarith
 
+theorem numerical_exclusion : ∀ᶠ T : ℕ in atTop,
+    (99069670942/100000000000:ℝ) < ((missing T).card:ℝ)/(powerfulValues T).card := by
+  convert exclusion_of_upper numerical_bound using 1
+  norm_num
+
 end PowerfulPartDensity
 #print axioms PowerfulPartDensity.mem_missing
 #print axioms PowerfulPartDensity.numerical_exclusion
+
+#print axioms PowerfulPartDensity.exclusion_of_upper

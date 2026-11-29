@@ -137,22 +137,27 @@ private theorem product_lower (S : Finset ℕ) (primes : ∀ p∈S, Nat.Prime p)
         nlinarith only [h]
       _ ≤ _ := mul_le_mul h1 tail (by positivity) (by positivity)
 
-theorem step {m : ℕ} (pos : 0 < m) (three : 3∣m) : ratio m+1/2 ≤ ratio (enlarge m) := by
-  have data (p : ℕ) (hp : p∈fresh m) := (mem_filter.mp hp).2
-  have prod := density_product m (fresh m) (fun p hp ↦ ⟨(data p hp).1,(data p hp).2.2⟩)
-  have low := product_lower (fresh m) (fun p hp ↦ (data p hp).1)
-  have raw := reciprocal_sum m three
-  have sum : (m.totient:ℝ)/2 ≤ (m:ℝ)*(∑ p∈fresh m,(1:ℝ)/p) := by
+/-- A finite collection of new primes covering half the reduced residues increases
+the reciprocal totient ratio by at least one half. -/
+theorem gain {m : ℕ} (pos : 0 < m) (S : Finset ℕ) (primes : ∀ p∈S, Nat.Prime p ∧ ¬p∣m)
+    (raw : (m.totient:ℝ)/2 ≤ ∑ p∈S,(m:ℝ)/p) :
+    ratio m+1/2 ≤ ratio (m*∏ p∈S,p) := by
+  have prod := density_product m S primes
+  have low := product_lower S (fun p hp ↦ (primes p hp).1)
+  have sum : (m.totient:ℝ)/2 ≤ (m:ℝ)*(∑ p∈S,(1:ℝ)/p) := by
     rw [Finset.mul_sum]; simpa [div_eq_mul_inv] using raw
   have mp : (0:ℝ) < m := by exact_mod_cast pos
   have tp : (0:ℝ) < m.totient := by exact_mod_cast Nat.totient_pos.mpr pos
-  rw [enlarge,prod]
+  rw [prod]
   refine LE.le.trans ?_ (mul_le_mul_of_nonneg_left low (by unfold ratio; positivity))
   unfold ratio
   rw [div_mul_eq_mul_div]
   apply (le_div_iff₀ tp).mpr
   rw [add_mul,div_mul_cancel₀ _ tp.ne']
   linarith
+
+theorem step {m : ℕ} (pos : 0 < m) (three : 3∣m) : ratio m+1/2 ≤ ratio (enlarge m) :=
+  gain pos (fresh m) (fun _p hp ↦ ⟨(mem_filter.mp hp).2.1,(mem_filter.mp hp).2.2.2⟩) (reciprocal_sum m three)
 
 end DensityModuli
 #print axioms DensityModuli.step

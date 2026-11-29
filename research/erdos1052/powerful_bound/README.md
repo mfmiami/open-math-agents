@@ -153,3 +153,7 @@ Among powerful integers of the form `2^a 5^b ≤ T`, more than **99.069670942%**
 ## A finite classification through a googol
 
 Exactly four of the 23,530 powerful integers of the form `2^a 5^b ≤ 10^100` occur as powerful parts. The classification extends to every cutoff below `2^341`. [The four numbers and their certificates](GoogolClassification.md)
+
+## A divisor restriction on binary exponents
+
+For sufficiently large cutoffs, more than 99.998507294% of the candidate powerful parts supported on 2 and 5 never occur. [Divisor theorem and density proof](BinaryDivisorSieve.md)
