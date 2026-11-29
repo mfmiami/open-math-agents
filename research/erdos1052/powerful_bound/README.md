@@ -169,3 +169,7 @@ Four unitary perfect numbers have powerful part of the form `2^a 5^b` with `a â‰
 ## One repeated odd prime
 
 Any further unitary perfect number is divisible by 2^41 or by two distinct odd prime squares. [Classification and checked alternatives](SingleOddComponent.md)
+
+## Odd prime powers on binary exponent progressions
+
+Every family of odd multiples of a positive exponent contains a progression forcing any requested number of distinct odd prime powers to any prescribed exponent. [Theorems and explicit example](ForcedOddPowers.md)
