@@ -33,7 +33,7 @@ theorem covered (X Y W H : ℕ) : CoupledDensity.realized X Y W H ⊆
       exact mem_union_right _ (mem_filter.mpr ⟨jl,bandFor_accepts five evenLevels pass select⟩)
     · exact mem_union_left _ (mem_filter.mpr ⟨jl,OddExponentDensity.necessary h same (Or.inr rfl) (Nat.odd_iff.mpr (by omega))⟩)
 
-private theorem multiple_blocks (d : ℕ) (dp : 0<d) (k : ℕ) :
+theorem multiple_blocks (d : ℕ) (dp : 0<d) (k : ℕ) :
     Nat.count (fun i ↦ d∣i) (k*d)=k*1 := by
   have single : (range d).filter (fun i ↦ d∣i)={0} := by
     ext i
@@ -72,32 +72,40 @@ private theorem five_aligned : SieveProfiles.aligned fiveBand.rows period=true :
 
 noncomputable def coefficient : ℝ := (1/8192)*share fiveBand period
 
-theorem uniform_upper {c : ℝ} (hc : coefficient<c) :
+/-- Combine a binary-exponent cover with the existing band for the exponent of five. -/
+theorem uniform_of_cover (U : ℕ → ℕ → Finset ℕ) {v c : ℝ} (non : 0≤v)
+    (cover : ∀ X Y W H, CoupledDensity.realized X Y W H ⊆ U X W ×ˢ axis fiveBand Y H)
+    (density : ∀ {ε : ℝ}, 0<ε → ∀ᶠ N in atTop, ∀ S, ((U S N).card:ℝ)/N ≤ v+ε)
+    (hc : v*share fiveBand period<c) :
     ∃ K : ℕ, ∀ X Y W H : ℕ, K≤W → K≤H → CoupledDensity.proportion X Y W H<c := by
-  let inflate (e : ℝ) := (1/8192+e)*(share fiveBand period+e)
+  let inflate (e : ℝ) := (v+e)*(share fiveBand period+e)
   have cont : Continuous inflate := by unfold inflate; fun_prop
   have lim := (cont.continuousAt (x:=0)).tendsto.comp (tendsto_const_div_atTop_nhds_zero_nat (1:ℝ))
-  have zero : inflate 0<c := by simpa [inflate,coefficient] using hc
+  have zero : inflate 0<c := by simpa [inflate] using hc
   obtain ⟨m,small,mp⟩ := ((lim.eventually_lt_const zero).and (eventually_ge_atTop 1)).exists
   let e : ℝ := 1/(m:ℝ)
   have ep : 0<e := by dsimp [e]; positivity
-  obtain ⟨K,large⟩ := eventually_atTop.mp ((binary_uniform ep).and (axis_uniform fiveBand (by decide : 0<period) five_aligned ep))
+  obtain ⟨K,large⟩ := eventually_atTop.mp ((density ep).and (axis_uniform fiveBand (by decide : 0<period) five_aligned ep))
   refine ⟨K,?_⟩
   intro X Y W H wp hp
   have a := (large W wp).1 X
   have b := (large H hp).2 Y
-  have cap := card_le_card (covered X Y W H)
+  have cap := card_le_card (cover X Y W H)
   rw [card_product] at cap
   unfold CoupledDensity.proportion
   calc
-    _ ≤ (((binary X W).card:ℝ)*(axis fiveBand Y H).card)/((W:ℝ)*H) :=
+    _ ≤ (((U X W).card:ℝ)*(axis fiveBand Y H).card)/((W:ℝ)*H) :=
       div_le_div_of_nonneg_right (by exact_mod_cast cap) (by positivity)
     _ ≤ inflate e := by
       rw [←div_mul_div_comm]
       exact mul_le_mul a b (by positivity) (by positivity)
     _ < _ := small
 
-private theorem five_count : mass fiveBand period=65307671238467916588482852610608293938110584987228442017145730482781369630788287147605024741024357886705167965153807251541202853276035925148617151447764508364339330255813638725383332798994020519241621734544257748735041249563835565596493660694936967921351668877999526165733227740377819140152601250549643648302471682981353866294884117687862688364358254737966692775286396626138630365 := by decide +kernel
+theorem uniform_upper {c : ℝ} (hc : coefficient<c) :
+    ∃ K : ℕ, ∀ X Y W H : ℕ, K≤W → K≤H → CoupledDensity.proportion X Y W H<c :=
+  uniform_of_cover binary (by norm_num : (0:ℝ)≤1/8192) covered binary_uniform hc
+
+theorem five_count : mass fiveBand period=65307671238467916588482852610608293938110584987228442017145730482781369630788287147605024741024357886705167965153807251541202853276035925148617151447764508364339330255813638725383332798994020519241621734544257748735041249563835565596493660694936967921351668877999526165733227740377819140152601250549643648302471682981353866294884117687862688364358254737966692775286396626138630365 := by decide +kernel
 
 theorem coefficient_lt : coefficient<1492706/100000000000 := by
   rw [coefficient,share,five_count,CoupledTable.period]
@@ -108,3 +116,5 @@ end BinarySieveDensity
 #print axioms BinarySieveDensity.binary_uniform
 #print axioms BinarySieveDensity.uniform_upper
 #print axioms BinarySieveDensity.coefficient_lt
+
+#print axioms BinarySieveDensity.uniform_of_cover

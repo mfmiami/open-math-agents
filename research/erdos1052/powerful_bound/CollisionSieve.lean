@@ -69,7 +69,7 @@ theorem excludes {n a b u : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     · exact out ((prime.dvd_of_dvd_pow t).trans (by decide : 5∣10))
   · rw [←identity]; exact Nat.mul_dvd_mul_right div _
 
-private theorem base_shift {n a b z : ℕ} (same : core n=2^a*5^b) (side : z=2 ∨ z=5)
+theorem base_shift {n a b z : ℕ} (same : core n=2^a*5^b) (side : z=2 ∨ z=5)
     (pos : 0<(if z=2 then a else b)) :
     1+z^(if z=2 then a else b)∣sigma (core n) := by
   rw [same]
@@ -103,3 +103,5 @@ theorem exclude_odd_multiple {n a b z d t : ℕ} (h : Erdos1052.IsUnitaryPerfect
 end CollisionSieve
 #print axioms CollisionSieve.excludes
 #print axioms CollisionSieve.exclude_odd_multiple
+
+#print axioms CollisionSieve.base_shift

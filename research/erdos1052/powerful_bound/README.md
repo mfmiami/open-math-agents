@@ -157,3 +157,7 @@ Exactly four of the 23,530 powerful integers of the form `2^a 5^b ≤ 10^100` oc
 ## A divisor restriction on binary exponents
 
 For sufficiently large cutoffs, more than 99.998507294% of the candidate powerful parts supported on 2 and 5 never occur. [Divisor theorem and density proof](BinaryDivisorSieve.md)
+
+## Divisors of the shifted power of five
+
+For every even five-exponent, every divisor of its shifted odd part is 1 modulo 12. There are at most 721 positive even five-exponent candidates through 10,000. The magnitude-ordered exclusion exceeds 99.999993803265% for sufficiently large cutoffs. [Divisor and density proofs](ModularDivisorBounds.md)

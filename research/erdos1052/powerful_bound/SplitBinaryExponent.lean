@@ -69,7 +69,7 @@ private theorem advance {p u seen : ℕ} {ps : List ℕ} (out : ¬p∣10) (div :
     (next : replay ps ((u/p)*(1+p)) (seen*p)=true) : replay (p::ps) u seen=true := by
   simp [replay,out,div,next]
 
-private theorem twin {p q u : ℕ} (ps : p.Prime) (qs : q.Prime) (po : ¬p∣10) (qo : ¬q∣10)
+theorem twin {p q u : ℕ} (ps : p.Prime) (qs : q.Prime) (po : ¬p∣10) (qo : ¬q∣10)
     (pm : p%3=2) (qm : q%3=2) (pq : p*q∣u) :
     collision [p,q,3,3] u 1=true := by
   rw [replay_eq _ (show primePath [p,q,3,3] from ⟨ps,qs,by decide,by decide,trivial⟩)]
@@ -119,3 +119,5 @@ theorem divisor_condition {n a b d : ℕ} (h : Erdos1052.IsUnitaryPerfect n) (sa
 end SplitBinaryExponent
 #print axioms SplitBinaryExponent.forbidden_seed
 #print axioms SplitBinaryExponent.divisor_condition
+
+#print axioms SplitBinaryExponent.twin
