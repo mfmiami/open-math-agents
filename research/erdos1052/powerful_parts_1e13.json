@@ -1,0 +1,26 @@
+{
+  "maximum_powerful_part": 10000000000000,
+  "powerful_parts_checked": 6840384,
+  "solutions": [
+    {
+      "powerful_part": 1,
+      "unitary_perfect_number": 6
+    },
+    {
+      "powerful_part": 4,
+      "unitary_perfect_number": 60
+    },
+    {
+      "powerful_part": 9,
+      "unitary_perfect_number": 90
+    },
+    {
+      "powerful_part": 64,
+      "unitary_perfect_number": 87360
+    },
+    {
+      "powerful_part": 163840000,
+      "unitary_perfect_number": 146361946186458562560000
+    }
+  ]
+}
