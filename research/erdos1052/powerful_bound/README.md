@@ -161,3 +161,7 @@ For sufficiently large cutoffs, more than 99.998507294% of the candidate powerfu
 ## Divisors of the shifted power of five
 
 For every even five-exponent, every divisor of its shifted odd part is 1 modulo 12. There are at most 721 positive even five-exponent candidates through 10,000. The magnitude-ordered exclusion exceeds 99.999993803265% for sufficiently large cutoffs. [Divisor and density proofs](ModularDivisorBounds.md)
+
+## An exact classification with unrestricted five-exponent
+
+Four unitary perfect numbers have powerful part of the form `2^a 5^b` with `a ≤ 340`, allowing all nonnegative `b`. [Classification and certificate](UnboundedFiveStrip.md)
