@@ -149,3 +149,7 @@ For powerful parts `2^a 5^b`, more than 98.50073625% of exponent pairs are impos
 ## Counting powerful parts by size
 
 Among powerful integers of the form `2^a 5^b ≤ T`, more than **99.069670942%** cannot occur as the powerful part of a unitary perfect number, for every sufficiently large `T`. The same percentage of exponent pairs is excluded in every sufficiently wide and tall rectangle, wherever it starts. Both statements are verified in Lean. [Theorems, worked example and reproduction](UniformDensity.md)
+
+## A finite classification through a googol
+
+Exactly four of the 23,530 powerful integers of the form `2^a 5^b ≤ 10^100` occur as powerful parts. The classification extends to every cutoff below `2^341`. [The four numbers and their certificates](GoogolClassification.md)
