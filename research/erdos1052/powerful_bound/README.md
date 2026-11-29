@@ -181,3 +181,7 @@ Every unitary perfect number outside the known five is divisible by 2^129 or by 
 ## Odd exponents and powers of three
 
 With a fixed bound on repeated odd primes, almost every odd binary exponent forces any prescribed fixed power of three. [Pointwise inequality and density theorem](ThreeAdicWitnessBudget.md)
+
+## Multiple odd prime squares
+
+The binary exponent forces three distinct odd prime squares on a certified set covering 27.146979% of all exponent values, and eight on every odd multiple of 378. [Progressions, proofs and density computations](RepeatedExponentCatalog.md)
