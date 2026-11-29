@@ -10,7 +10,7 @@ periods. No enumeration of the large common period is needed.
 
 namespace SieveProfiles
 
-private theorem oddPass_even (m i : ℕ) : oddPass m (2*i)=false := by
+theorem oddPass_even (m i : ℕ) : oddPass m (2*i)=false := by
   simp only [oddPass,decide_eq_false_iff_not]
   rintro ⟨_,cop⟩
   have dv := Nat.dvd_gcd (show 2∣2*m from dvd_mul_right _ _) (show 2∣2*i from dvd_mul_right _ _)
@@ -62,7 +62,7 @@ private theorem count_congr (P Q : ℕ → Prop) [DecidablePred P] [DecidablePre
     · rw [if_pos h,if_pos ((eq N).mp h)]
     · rw [if_neg h,if_neg (fun hq ↦ h ((eq N).mpr hq))]
 
-private theorem count_odd (r : Row) (L j : ℕ) (ok : phiCheck r=true)
+theorem count_odd (r : Row) (L j : ℕ) (ok : phiCheck r=true)
     (alignedRow : modulus r=0 ∨ 2*modulus r∣L) :
     Nat.count (fun i ↦ oddPass (modulus r) i=true) (j*L)=j*oddQuota r L := by
   by_cases z : modulus r=0

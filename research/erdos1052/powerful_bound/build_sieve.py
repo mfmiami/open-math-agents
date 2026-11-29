@@ -66,8 +66,7 @@ def replays(value, trace):
     return False
 
 
-def certificate(base, degree, starting_primes):
-    initial = 1 + base**degree
+def collision_trace(initial, starting_primes):
     value = initial
     queue = list(starting_primes)
     heapify(queue)
@@ -95,6 +94,10 @@ def certificate(base, degree, starting_primes):
             trace = shorter
     assert replays(initial, trace)
     return trace
+
+
+def certificate(base, degree, starting_primes):
+    return collision_trace(1 + base**degree, starting_primes)
 
 
 def profile(base):

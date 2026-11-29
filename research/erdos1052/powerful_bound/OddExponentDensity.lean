@@ -21,7 +21,7 @@ theorem necessary {n a b e : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   simp only [allowed,Bool.and_eq_true,bne_iff_ne,List.all_eq_true,beq_iff_eq]
   exact ⟨pos,fun p hp ↦ SieveParity.odd_divisors h same side odd (Nat.dvd_of_mem_primeFactorsList hp)⟩
 
-private theorem coprime {m e : ℕ} (clean : Clean m) (good : allowed e=true) : m.Coprime e := by
+theorem coprime {m e : ℕ} (clean : Clean m) (good : allowed e=true) : m.Coprime e := by
   simp only [allowed,Bool.and_eq_true,bne_iff_ne,List.all_eq_true,beq_iff_eq] at good
   by_contra bad
   obtain ⟨p,prime,pm,pe⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad

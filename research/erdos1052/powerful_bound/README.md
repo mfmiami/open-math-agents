@@ -145,3 +145,7 @@ lean -j1 -o SparseDivisors.olean SparseDivisors.lean
 ## Density of odd exponents and forced repeated primes
 
 For powerful parts `2^a 5^b`, more than 98.50073625% of exponent pairs are impossible in all sufficiently large squares. Every divisor of an odd exponent must be 1 modulo 6. A separate theorem applies to arbitrary unitary perfect numbers with `9 ∤ n`. Each distinct prime divisor that is 5 modulo 6 in an odd exponent at a prime that is 2 modulo 3 requires its own prime of positive even exponent. [Statements, examples and reproduction](ExponentDensity.md)
+
+## Counting powerful parts by size
+
+Among powerful integers of the form `2^a 5^b ≤ T`, more than **99.069670942%** cannot occur as the powerful part of a unitary perfect number, for every sufficiently large `T`. The same percentage of exponent pairs is excluded in every sufficiently wide and tall rectangle, wherever it starts. Both statements are verified in Lean. [Theorems, worked example and reproduction](UniformDensity.md)
