@@ -189,3 +189,7 @@ The binary exponent forces three distinct odd prime squares on a certified set c
 ## Exact coverage of the exponent catalog
 
 Every 48 consecutive exponents contain one forcing three distinct odd prime squares, and a 47-exponent gap occurs. Lean verifies the sharp gaps and exact translated-period counts for all six thresholds. [Counts, densities and sharp gaps](CatalogExactDensity.md)
+
+## Prime powers in unitary perfect numbers
+
+Odd multiples of 125 as the exponent of 2 force at least four distinct odd prime squares. The extended sieve covers 15.4030% of exponents. [Results and Lean proofs](PrimePowerResults.md)
